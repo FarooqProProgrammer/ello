@@ -1,4 +1,4 @@
-import { AI_ROLES, formatModelRoute, loadEnv, routeForRole } from "@repo/config";
+import { AI_ROLES, formatModelRoute, loadEnv, mayUseCustomBaseUrl, routeForRole } from "@repo/config";
 import { getAiSettingsView, listMemories } from "@repo/db";
 import { authEnabled } from "@/lib/auth";
 import { isAdmin, requirePageUser as getCurrentUser } from "@/lib/current-user";
@@ -19,6 +19,8 @@ export default async function SettingsPage() {
     env = loadEnv({});
   }
   const [saved, memories] = await Promise.all([getAiSettingsView(user.id, env.APP_SECRET), listMemories(user.id)]);
+
+  const customBaseUrl = mayUseCustomBaseUrl(authEnabled(), user.role);
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 md:px-6 lg:py-10">
@@ -45,11 +47,12 @@ export default async function SettingsPage() {
         memories={memories.map((m) => ({ ...m, updatedAt: m.updatedAt.toISOString() }))}
       />
       <AiSettings
-        saved={saved}
+        saved={customBaseUrl ? saved : { ...saved, openai: { ...saved.openai, baseUrl: null } }}
+        customBaseUrl={customBaseUrl}
         defaults={{
           anthropicKey: Boolean(env.ANTHROPIC_API_KEY),
           openaiKey: Boolean(env.OPENAI_API_KEY),
-          openaiBaseUrl: env.OPENAI_BASE_URL ?? null,
+          openaiBaseUrl: customBaseUrl ? (env.OPENAI_BASE_URL ?? null) : null,
           routes: Object.fromEntries(AI_ROLES.map((r) => [r, formatModelRoute(routeForRole(env, r))])) as Record<(typeof AI_ROLES)[number], string>,
           voiceProvider: env.VOICE_PROVIDER,
         }}

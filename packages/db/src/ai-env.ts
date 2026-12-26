@@ -1,5 +1,6 @@
-import { applyOverrides, fillMissingRoutes, loadEnv, type Env } from "@repo/config";
+import { applyOverrides, fillMissingRoutes, loadEnv, mayUseCustomBaseUrl, type Env } from "@repo/config";
 import { loadAiOverrides } from "./ai-settings";
+import { db } from "./client";
 
 /**
  * .env values with the learner's Settings-page overrides layered on top.
@@ -8,5 +9,11 @@ import { loadAiOverrides } from "./ai-settings";
  */
 export async function getEffectiveEnv(userId: string): Promise<Env> {
   const env = loadEnv();
-  return fillMissingRoutes(applyOverrides(env, await loadAiOverrides(userId, env.APP_SECRET)));
+  const [overrides, user] = await Promise.all([
+    loadAiOverrides(userId, env.APP_SECRET),
+    db().user.findUnique({ where: { id: userId }, select: { role: true } }),
+  ]);
+  // A base URL saved by someone who may not set one is ignored, so server keys never follow it.
+  if (!mayUseCustomBaseUrl(Boolean(process.env.BETTER_AUTH_SECRET), user?.role ?? "user")) overrides.openaiBaseUrl = null;
+  return fillMissingRoutes(applyOverrides(env, overrides));
 }

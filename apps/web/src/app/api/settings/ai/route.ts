@@ -1,5 +1,6 @@
-import { AI_ROLES, loadEnv, parseModelRoute } from "@repo/config";
+import { AI_ROLES, loadEnv, mayUseCustomBaseUrl, parseModelRoute } from "@repo/config";
 import { getAiSettingsView, saveAiSettings } from "@repo/db";
+import { authEnabled } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/current-user";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -37,6 +38,9 @@ export async function PUT(req: Request) {
       throw new HttpError(400, "Add APP_SECRET to .env before saving API keys (they are stored encrypted).", "no_secret");
     }
     const user = await getCurrentUser();
+    if (body.openaiBaseUrl && !mayUseCustomBaseUrl(authEnabled(), user.role)) {
+      throw new HttpError(403, "Only an admin can set a custom base URL.", "forbidden");
+    }
     await saveAiSettings(user.id, body, env.APP_SECRET);
     return NextResponse.json(await getAiSettingsView(user.id, env.APP_SECRET));
   } catch (err) {

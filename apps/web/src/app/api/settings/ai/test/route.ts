@@ -1,5 +1,7 @@
 import { listModels } from "@repo/ai";
-import { PROVIDERS } from "@repo/config";
+import { loadEnv, mayUseCustomBaseUrl, PROVIDERS, testCredentials } from "@repo/config";
+import { loadAiOverrides } from "@repo/db";
+import { authEnabled } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/current-user";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -19,8 +21,18 @@ export async function POST(req: Request) {
     const body = await parseBody(req, bodySchema);
     const user = await getCurrentUser();
     const env = await aiEnvFor(user.id);
-    const apiKey = body.apiKey?.trim() || (body.provider === "anthropic" ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY);
-    const baseUrl = body.provider === "openai" ? (body.baseUrl === undefined ? env.OPENAI_BASE_URL : body.baseUrl?.trim() || null) : null;
+    let apiKey = body.apiKey?.trim() || env.ANTHROPIC_API_KEY;
+    let baseUrl: string | null = null;
+    if (body.provider === "openai") {
+      const server = loadEnv();
+      ({ apiKey, baseUrl } = testCredentials({
+        requestKey: body.apiKey,
+        requestBaseUrl: mayUseCustomBaseUrl(authEnabled(), user.role) ? body.baseUrl : undefined,
+        ownKey: (await loadAiOverrides(user.id, server.APP_SECRET)).openaiApiKey ?? null,
+        serverKey: server.OPENAI_API_KEY,
+        configuredBaseUrl: env.OPENAI_BASE_URL,
+      }));
+    }
 
     const started = Date.now();
     try {

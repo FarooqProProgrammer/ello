@@ -45,11 +45,13 @@ export function AiSettings({
   defaults,
   secretConfigured,
   configError,
+  customBaseUrl,
 }: {
   saved: AiSettingsView;
   defaults: Defaults;
   secretConfigured: boolean;
   configError: string | null;
+  customBaseUrl: boolean;
 }) {
   const router = useRouter();
   const [saved, setSaved] = useState(initialSaved);
@@ -104,7 +106,7 @@ export function AiSettings({
       const payload = {
         ...(keys.anthropic.trim() ? { anthropicApiKey: keys.anthropic.trim() } : clearKey.anthropic ? { anthropicApiKey: null } : {}),
         ...(keys.openai.trim() ? { openaiApiKey: keys.openai.trim() } : clearKey.openai ? { openaiApiKey: null } : {}),
-        openaiBaseUrl: baseUrl.trim() || null,
+        ...(customBaseUrl ? { openaiBaseUrl: baseUrl.trim() || null } : {}),
         routes,
         voiceProvider: voice,
       };
@@ -154,7 +156,7 @@ export function AiSettings({
       {configError ? <Alert>{configError}</Alert> : null}
       {!secretConfigured ? (
         <Alert tone="streak">
-          Add <code className="font-mono">APP_SECRET</code> to <code className="font-mono">.env</code> to save API keys here. Model and base URL changes still work.
+          Add <code className="font-mono">APP_SECRET</code> to <code className="font-mono">.env</code> to save API keys here. Model changes still work.
         </Alert>
       ) : null}
       {saved.unreadableKeys ? (
@@ -204,21 +206,23 @@ export function AiSettings({
             placeholder={saved.openai.hint ?? (defaults.openaiKey ? "Using key from .env" : "sk-… (optional for local servers)")}
             disabled={!secretConfigured}
           />
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">Base URL</span>
-            <input
-              type="url"
-              inputMode="url"
-              value={baseUrl}
-              onChange={(e) => {
-                setBaseUrl(e.target.value);
-                setTests((t) => ({ ...t, openai: { status: "idle" } }));
-              }}
-              placeholder={defaults.openaiBaseUrl ?? "https://api.openai.com/v1 (default)"}
-              className="h-11 min-w-0 rounded-xl border border-border bg-background px-3 font-mono text-sm outline-none focus:border-primary"
-            />
-            <span className="text-xs text-muted-foreground">Leave empty for OpenAI. Examples: https://openrouter.ai/api/v1 · http://localhost:11434/v1</span>
-          </label>
+          {customBaseUrl ? (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold">Base URL</span>
+              <input
+                type="url"
+                inputMode="url"
+                value={baseUrl}
+                onChange={(e) => {
+                  setBaseUrl(e.target.value);
+                  setTests((t) => ({ ...t, openai: { status: "idle" } }));
+                }}
+                placeholder={defaults.openaiBaseUrl ?? "https://api.openai.com/v1 (default)"}
+                className="h-11 min-w-0 rounded-xl border border-border bg-background px-3 font-mono text-sm outline-none focus:border-primary"
+              />
+              <span className="text-xs text-muted-foreground">Leave empty for OpenAI. Examples: https://openrouter.ai/api/v1 · http://localhost:11434/v1</span>
+            </label>
+          ) : null}
           <ProviderActions
             test={tests.openai}
             onTest={() => test("openai")}
