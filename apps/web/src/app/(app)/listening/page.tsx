@@ -22,7 +22,7 @@ export default async function ListeningPage() {
       <ThemePicker
         themes={READING_THEMES}
         endpoint="/api/listening"
-        hrefFor={(id) => `/listening/${id}`}
+        basePath="/listening"
         submitLabel="Create dialogue"
         busyLabel="Writing the dialogue…"
         setupMessage={setupMessageFor(env)}

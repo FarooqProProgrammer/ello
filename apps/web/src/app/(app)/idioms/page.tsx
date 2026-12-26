@@ -22,7 +22,7 @@ export default async function IdiomsPage() {
       <ThemePicker
         themes={IDIOM_THEMES}
         endpoint="/api/idioms"
-        hrefFor={(id) => `/idioms/${id}`}
+        basePath="/idioms"
         submitLabel="Create pack"
         busyLabel="Choosing expressions…"
         options={{

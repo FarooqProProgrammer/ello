@@ -22,7 +22,7 @@ export default async function ReadingPage() {
       <ThemePicker
         themes={READING_THEMES}
         endpoint="/api/reading"
-        hrefFor={(id) => `/reading/${id}`}
+        basePath="/reading"
         submitLabel="Write my text"
         busyLabel="Writing your text…"
         options={{

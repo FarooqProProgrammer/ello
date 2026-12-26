@@ -11,7 +11,7 @@ import { postJson } from "@/lib/client";
 export function ThemePicker({
   themes,
   endpoint,
-  hrefFor,
+  basePath,
   submitLabel,
   busyLabel,
   options,
@@ -19,7 +19,8 @@ export function ThemePicker({
 }: {
   themes: string[];
   endpoint: string;
-  hrefFor: (id: string) => string;
+  /** The new item opens at `${basePath}/${id}`. */
+  basePath: string;
   submitLabel: string;
   busyLabel: string;
   options?: { name: string; label: string; choices: { value: string; label: string }[] };
@@ -36,7 +37,7 @@ export function ThemePicker({
     setError(null);
     try {
       const { id } = await postJson<{ id: string }>(endpoint, { theme, ...(options ? { [options.name]: option } : {}) }, "POST", { retries: 0 });
-      router.push(hrefFor(id));
+      router.push(`${basePath}/${id}`);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
