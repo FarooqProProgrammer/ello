@@ -6,6 +6,7 @@ import { Dumbbell, House, Layers, Menu, MessageCircle, PanelLeftClose, PanelLeft
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { activeTab } from "@/lib/nav";
 import { SelectionVocab } from "./selection-vocab";
 import { CommandMenu } from "./shell/command-menu";
 import { NavLinks } from "./shell/nav-links";
@@ -86,7 +87,7 @@ export function AppShell({
       {!focus ? (
         <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
           {TABS.map((tab) => (
-            <Link key={tab.href} href={tab.href} className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground", pathname === tab.href && "text-primary")}>
+            <Link key={tab.href} href={tab.href} className={cn("relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground", activeTab(pathname) === tab.href && "text-primary")}>
               <tab.icon className="size-5" aria-hidden />
               {tab.label}
               {tab.href === "/review" && dueCount > 0 ? (
@@ -94,7 +95,7 @@ export function AppShell({
               ) : null}
             </Link>
           ))}
-          <button type="button" onClick={() => setMenu(true)} className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground">
+          <button type="button" onClick={() => setMenu(true)} className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground aria-[current]:text-primary" aria-current={activeTab(pathname) === "more" ? "page" : undefined}>
             <Menu className="size-5" aria-hidden />
             More
           </button>

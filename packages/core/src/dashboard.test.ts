@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyActivity, setupChecklist, usageLevel, weekProgress } from "./dashboard";
+import { countsAsPractice, dailyActivity, setupChecklist, usageLevel, weekProgress } from "./dashboard";
 
 const now = new Date("2026-12-23T12:00:00Z"); // a Wednesday
 
@@ -36,5 +36,14 @@ describe("dailyActivity", () => {
 describe("usageLevel", () => {
   it("warns at 80% and stops at 100%", () => {
     expect([usageLevel(0, 10), usageLevel(7, 10), usageLevel(8, 10), usageLevel(10, 10), usageLevel(1, 0)]).toEqual(["ok", "ok", "near", "full", "full"]);
+  });
+});
+
+describe("countsAsPractice", () => {
+  it("ignores reports and daily sets nobody finished", () => {
+    expect(countsAsPractice({ activityId: "daily", endedAt: null })).toBe(false);
+    expect(countsAsPractice({ activityId: "daily", endedAt: now })).toBe(true);
+    expect(countsAsPractice({ activityId: "weekly-report", endedAt: now })).toBe(false);
+    expect(countsAsPractice({ activityId: "tutor-chat", endedAt: null })).toBe(true);
   });
 });

@@ -37,6 +37,12 @@ export function dailyActivity(dates: Date[], days: number, now = new Date()) {
   });
 }
 
+/** The daily set is created by a background job before anyone opens it, so it counts once finished. */
+export function countsAsPractice(session: { activityId: string; endedAt: Date | null }) {
+  if (session.activityId === "weekly-report") return false;
+  return session.activityId !== "daily" || session.endedAt !== null;
+}
+
 export function usageLevel(used: number, limit: number): "ok" | "near" | "full" {
   if (used >= limit) return "full";
   return used >= limit * 0.8 ? "near" : "ok";

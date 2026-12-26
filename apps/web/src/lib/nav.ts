@@ -49,6 +49,14 @@ export function activeHref(pathname: string): string | null {
   return hrefs.find((h) => (h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(`${h}/`))) ?? null;
 }
 
+/** Which mobile tab to light up; pages outside the four tabs belong to "More". */
+export function activeTab(pathname: string): "/" | "/tutor" | "/practice" | "/review" | "more" {
+  const href = pathname === "/practice" || pathname === "/offline-review" ? "/practice" : activeHref(pathname);
+  if (href === "/" || href === "/tutor" || href === "/review") return href;
+  const practice = NAV_GROUPS.find((g) => g.title === "Practice")!.items;
+  return href === "/practice" || practice.some((i) => i.href === href) ? "/practice" : "more";
+}
+
 export function matchWords<T extends { term: string; translation: string | null }>(items: T[], query: string, limit = 8): T[] {
   const q = query.trim().toLocaleLowerCase();
   if (!q) return [];

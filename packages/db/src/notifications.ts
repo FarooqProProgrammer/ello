@@ -1,3 +1,4 @@
+import { countsAsPractice } from "@repo/core";
 import { db } from "./client";
 
 export interface NewNotification {
@@ -7,10 +8,14 @@ export interface NewNotification {
   href: string;
 }
 
-/** Adds notifications once per key; repeats are ignored. */
+/** Adds notifications once per key; repeats are ignored. Never throws: the action it rides on matters more. */
 export async function notify(userId: string, items: NewNotification[]) {
   if (!items.length) return;
-  await db().notification.createMany({ data: items.map((n) => ({ userId, ...n })), skipDuplicates: true });
+  try {
+    await db().notification.createMany({ data: items.map((n) => ({ userId, ...n })), skipDuplicates: true });
+  } catch (err) {
+    console.error("[notifications] couldn't save", err);
+  }
 }
 
 export async function listNotifications(userId: string) {
@@ -37,9 +42,9 @@ export async function dashboardCounts(userId: string) {
     db().activitySession.count({ where: { userId, activityId: "tutor-chat" } }),
     db().vocabItem.count({ where: { userId, reps: { gt: 0 } } }),
     db().activitySession.findMany({
-      where: { userId, startedAt: { gte: since }, activityId: { not: "weekly-report" } },
-      select: { startedAt: true },
+      where: { userId, startedAt: { gte: since } },
+      select: { startedAt: true, activityId: true, endedAt: true },
     }),
   ]);
-  return { chats, reviews, sessionDates: sessions.map((s) => s.startedAt) };
+  return { chats, reviews, sessionDates: sessions.filter(countsAsPractice).map((s) => s.startedAt) };
 }

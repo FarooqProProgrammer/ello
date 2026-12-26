@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeHref, matchWords, NAV_GROUPS } from "./nav";
+import { activeHref, activeTab, matchWords, NAV_GROUPS } from "./nav";
 
 describe("activeHref", () => {
   it.each([["/", "/"], ["/review", "/review"], ["/reviews-x", null], ["/reading/abc", "/reading"], ["/dictionary/quiz", "/dictionary"], ["/settings", null], ["/practice", null]])(
@@ -24,4 +24,11 @@ describe("matchWords", () => {
     expect(matchWords(items, "  ")).toEqual([]);
     expect(matchWords(items, "a", 1)).toHaveLength(1);
   });
+});
+
+describe("activeTab", () => {
+  it.each([["/", "/"], ["/tutor/abc", "/tutor"], ["/review", "/review"], ["/practice", "/practice"], ["/reading/abc", "/practice"], ["/dictionary/quiz", "/practice"], ["/progress", "more"], ["/settings", "more"]])(
+    "%s",
+    (path, tab) => expect(activeTab(path!)).toBe(tab),
+  );
 });
