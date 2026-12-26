@@ -196,3 +196,17 @@ it("returns nothing for blank text and honours the limit", () => {
 - [ ] **Step 5: Browser test:** Ctrl+K, type "gram", Enter lands on `/grammar`. Then run `pnpm typecheck && pnpm test && pnpm --filter web build && pnpm --filter web e2e`. Expected: all pass.
 - [ ] **Step 6:** Screenshot dashboard and settings, desktop and phone, light and dark. Update the rules files with anything learned.
 - [ ] **Step 7: Commit** `feat: command menu search`
+
+---
+
+## Amendment, 2026-12-26: dashboard first
+
+Requested by the owner during execution: go straight to the redesigned dashboard and new features.
+
+- [ ] Logic, test first: weekly goal progress, setup checklist, 30-day activity, usage level, active nav item, word search.
+- [ ] Additive migration: `weeklyGoal`, `checklistDismissedAt`, `Notification`.
+- [ ] New tokens and theme switch; sidebar, top bar, mobile menu, search, notifications.
+- [ ] New dashboard with loading and error states.
+- [ ] Browser check in both themes, desktop and phone.
+
+Deferred: project rules files, CI, rebuilding the other shared components.

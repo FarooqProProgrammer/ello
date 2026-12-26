@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Practice English with an AI tutor: conversation, corrections, flashcards and progress.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FBF8F3",
-    theme_color: "#3346D3",
+    background_color: "#F6F7F9",
+    theme_color: "#4149C8",
     icons: [
       { src: "/icons/192", sizes: "192x192", type: "image/png" },
       { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "any" },

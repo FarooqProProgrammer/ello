@@ -12,3 +12,4 @@ export * from "./mistakes";
 export * from "./stats";
 export * from "./habits";
 export * from "./accounts";
+export * from "./notifications";

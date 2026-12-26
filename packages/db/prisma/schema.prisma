@@ -66,6 +66,8 @@ model User {
   reminderTime       String    @default("20:00") // "HH:MM" on the half hour
   timeZone           String    @default("Asia/Karachi")
   lastReminderAt     DateTime?
+  weeklyGoal         Int? // practice days per week; null until the learner picks one
+  checklistDismissedAt DateTime?
   // Accounts (Better Auth) & billing
   emailVerified        Boolean   @default(false)
   image                String?
@@ -91,6 +93,7 @@ model User {
   authSessions    Session[]
   accounts        Account[]
   aiUsage         AiUsage[]
+  notifications   Notification[]
 }
 
 // ---------- Better Auth models (names must stay session/account/verification) ----------
@@ -347,4 +350,21 @@ model SkillScore {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, skill, recordedAt])
+}
+
+/// In-app notification. `key` makes each event appear once per learner.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  key       String
+  kind      String // "badge" | "report" | "streak" | "plan"
+  title     String
+  href      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId, createdAt])
 }

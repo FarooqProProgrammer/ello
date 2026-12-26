@@ -1,5 +1,6 @@
 import { evaluateAchievements, localClock, longestStreak, type AchievementDef, type AchievementStats } from "@repo/core";
 import { db } from "./client";
+import { notify } from "./notifications";
 import { computeStreak } from "./progress";
 
 const DAY = 86_400_000;
@@ -48,6 +49,7 @@ export async function syncAchievements(userId: string) {
   const fresh = evaluated.filter((a) => a.earned && !earnedAt.has(a.def.id));
   if (fresh.length) {
     await db().achievement.createMany({ data: fresh.map((a) => ({ userId, achievementId: a.def.id })), skipDuplicates: true });
+    await notify(userId, fresh.map((a) => ({ key: `badge:${a.def.id}`, kind: "badge" as const, title: `New badge: ${a.def.title}`, href: "/achievements" })));
   }
   const now = new Date();
   return {

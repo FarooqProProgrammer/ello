@@ -1,4 +1,5 @@
 import { db } from "./client";
+import { notify } from "./notifications";
 
 const LEGACY_USER_ID = "default-user";
 
@@ -35,7 +36,12 @@ export async function findUserByStripeCustomer(stripeCustomerId: string) {
 }
 
 export async function setPlan(userId: string, update: { plan: "free" | "pro"; stripeSubscriptionId: string | null; planRenewsAt: Date | null }) {
+  const before = await db().user.findUnique({ where: { id: userId }, select: { plan: true } });
   await db().user.update({ where: { id: userId }, data: update });
+  if (before && before.plan !== update.plan) {
+    const title = update.plan === "pro" ? "Your Pro plan is active" : "Your plan is now Free";
+    await notify(userId, [{ key: `plan:${update.plan}:${usageDayKey()}`, kind: "plan", title, href: "/billing" }]);
+  }
 }
 
 // ---------------- Moving from single-user mode to accounts ----------------
@@ -62,6 +68,7 @@ export async function claimLegacyUserData(userId: string): Promise<boolean> {
     await tx.achievement.updateMany(move);
     await tx.pushSubscription.updateMany(move);
     await tx.aiUsage.updateMany(move);
+    await tx.notification.updateMany(move);
     const settings = await tx.aiSettings.findUnique({ where: { userId: LEGACY_USER_ID } });
     if (settings) {
       await tx.aiSettings.deleteMany({ where: { userId } });
@@ -80,6 +87,8 @@ export async function claimLegacyUserData(userId: string): Promise<boolean> {
         reminderEnabled: legacy.reminderEnabled,
         reminderTime: legacy.reminderTime,
         timeZone: legacy.timeZone,
+        weeklyGoal: legacy.weeklyGoal,
+        checklistDismissedAt: legacy.checklistDismissedAt,
       },
     });
     await tx.user.delete({ where: { id: LEGACY_USER_ID } });

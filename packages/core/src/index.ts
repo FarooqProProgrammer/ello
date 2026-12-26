@@ -8,3 +8,4 @@ export * from "./languages";
 export * from "./pronunciation";
 export * from "./adaptive";
 export * from "./achievements";
+export * from "./dashboard";

@@ -28,6 +28,7 @@ export default async function DictionaryPage({ searchParams }: { searchParams: P
   return (
     <DictionaryView
       entries={entries}
+      key={q ?? ""}
       initialQuery={q ?? ""}
       nativeLang={translationLanguage(user.nativeLanguage)}
       voiceMode={voiceMode(env)}

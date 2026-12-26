@@ -34,6 +34,8 @@ export interface ProfileUpdate {
   reminderEnabled?: boolean;
   reminderTime?: string;
   timeZone?: string;
+  weeklyGoal?: number;
+  checklistDismissedAt?: Date;
 }
 
 export async function updateProfile(userId: string, update: ProfileUpdate) {

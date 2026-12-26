@@ -1,7 +1,7 @@
 import { weeklyReportRequest, weeklyReportSchema } from "@repo/activities";
 import { getProvider } from "@repo/ai";
 import { isoWeekKey, translationLanguage } from "@repo/core";
-import { createSession, findSessionByTitle, getEffectiveEnv, getLearnerContext, getUserById, updateSessionData, weeklyStats } from "@repo/db";
+import { createSession, findSessionByTitle, getEffectiveEnv, getLearnerContext, getUserById, notify, updateSessionData, weeklyStats } from "@repo/db";
 
 export const REPORT_ACTIVITY = "weekly-report";
 
@@ -25,5 +25,7 @@ export async function generateWeeklyReport(userId: string, { force = false } = {
     await updateSessionData(existing.id, data);
     return { ...existing, data };
   }
-  return createSession(userId, REPORT_ACTIVITY, key, { data });
+  const session = await createSession(userId, REPORT_ACTIVITY, key, { data });
+  await notify(userId, [{ key: `report:${key}`, kind: "report", title: "Your weekly report is ready", href: `/reports?id=${session.id}` }]);
+  return session;
 }

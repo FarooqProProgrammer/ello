@@ -15,9 +15,9 @@ const variantClass: Record<ButtonVariant, string> = {
 };
 
 const sizeClass: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-sm rounded-xl gap-1.5",
-  md: "h-11 px-5 text-[15px] rounded-xl gap-2",
-  lg: "h-14 px-6 text-base rounded-xl gap-2 w-full",
+  sm: "h-9 px-3 text-sm rounded-lg gap-1.5",
+  md: "h-10 px-4 text-[15px] rounded-lg gap-2",
+  lg: "h-12 px-6 text-base rounded-lg gap-2 w-full",
   icon: "h-10 w-10 rounded-full justify-center",
 };
 
@@ -46,11 +46,11 @@ export function Button({ variant = "primary", size = "md", loading, className, c
 }
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[var(--radius)] border border-border bg-card p-4 md:p-5", className)} {...props} />;
+  return <div className={cn("rounded-[var(--radius)] border border-border bg-card p-4 shadow-card md:p-5", className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn("font-display text-lg font-bold tracking-tight", className)} {...props} />;
+  return <h2 className={cn("text-base font-semibold tracking-tight", className)} {...props} />;
 }
 
 export const CEFR_COLOR: Record<CefrLevel, string> = {

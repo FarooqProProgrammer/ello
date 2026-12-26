@@ -1,5 +1,5 @@
 import { halfHourSlot, localClock } from "@repo/core";
-import { currentStreak, getUserById, listReminderUserIds, markReminded, practisedToday } from "@repo/db";
+import { currentStreak, getUserById, listReminderUserIds, markReminded, notify, practisedToday } from "@repo/db";
 import { inngest } from "../client";
 import { pushConfigured, sendPushToUser, type PushPayload } from "../push";
 
@@ -44,6 +44,9 @@ export const dailyReminders = inngest.createFunction(
         }
         if (!payload) return null;
 
+        if (slot === AT_RISK_SLOT && streak > 0) {
+          await notify(userId, [{ key: `streak:${now.toISOString().slice(0, 10)}`, kind: "streak", title: payload.title, href: payload.url ?? "/review" }]);
+        }
         const delivered = await sendPushToUser(userId, payload);
         if (delivered) await markReminded(userId, now);
         return delivered ? slot : null;
